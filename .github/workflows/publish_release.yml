@@ -1,3 +1,6 @@
+# Creates the GitHub release of the tagged commit if its tests passed.
+# To push a tag use `inv ver-release/feature/bug`.
+
 name: Publish on GitHub Marketplace
 
 on:
@@ -5,30 +8,67 @@ on:
     tags:
       - 'v*'
 
-permissions:
-  contents: write
+permissions: {}
 
 jobs:
-  release:
+  checks:
+    name: Wait for CI to pass (runs no tests)
     runs-on: ubuntu-latest
+    # Hosted jobs end after six hours; stop earlier and leave a clear timeout.
+    timeout-minutes: 300
+    permissions:
+      actions: read
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Create Release
-        id: create_release
-        uses: actions/create-release@v1
+      - name: Ask GitHub for the CI result of this commit
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          tag_name: ${{ github.ref_name }}
-          release_name: Release ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TEST_WORKFLOW: ci.yml
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          commit=${GITHUB_SHA:0:8}
+          missing=0
+          while true; do
+            found=$(gh run list --workflow "$TEST_WORKFLOW" --commit "$GITHUB_SHA" \
+              --branch "$BRANCH" --event push --limit 1 --json status,conclusion,url \
+              --jq '.[0] | if . == null then "missing"
+                elif .status == "completed" then "\(.conclusion) \(.url)"
+                else "running \(.url)" end') || found=unknown
+            read -r state url <<< "$found"
+            case "$state" in
+              success)
+                echo "CI passed for $commit: $url"
+                exit 0
+                ;;
+              running) echo "CI run for $commit is still running, checking again in 30 s: $url" ;;
+              unknown) echo "GitHub did not answer, checking again in 30 s" ;;
+              missing)
+                # A tag pushed right after its commit can arrive before GitHub lists the CI run.
+                missing=$((missing + 1))
+                echo "No CI run for $commit on $BRANCH yet, checking again in 30 s"
+                ;;
+              *) missing=10 ;;
+            esac
+            if [ "$missing" -ge 10 ]; then
+              echo "::error::Not published: the CI run for $commit on $BRANCH is $state." \
+                "Rerun CI, then rerun this job. $url"
+              exit 1
+            fi
+            sleep 30
+          done
 
+  release:
+    needs: checks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Release ${{ github.ref_name }}
+          tag_name: ${{ github.ref_name }}
+          target_commitish: ${{ github.sha }}
           body: https://github.com/marketplace/actions/generate-allure-report
           draft: false
           prerelease: false
-
-      - name: Publish to GitHub Marketplace
-        uses: github-actions-publish/publish-action@v1
-        with:
-          tag: ${{ github.ref_name }}

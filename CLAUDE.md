@@ -69,11 +69,18 @@ inv rm
 # Show current version
 inv version
 
-# Bump version (release, bug, feature)
-inv ver-release
-inv ver-bug
-inv ver-feature
+# Release the current commit; --dry-run only previews the tag
+inv ver-release  # v4
+inv ver-feature  # v3.9
+inv ver-bug      # v3.8.1
 ```
+
+**The Git tag is the version; no committed file holds it.** `inv ver-*` tags the current pushed
+commit and pushes only the tag, so a release has no commit or test run of its own. Workflows use
+the action by that tag as soon as it is pushed; no existing tag is moved. The publish workflow
+looks up the CI run of that exact commit on the default branch, waits for it if needed, and creates
+the GitHub release only if it passed. After a failed or cancelled run, rerun CI, then the failed
+publish job. The action prints the tag the calling workflow refers to.
 
 ## Code Style
 

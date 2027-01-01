@@ -48,6 +48,7 @@ def env():
 
         # Setup the environment variables to use paths in the temporary directory
         env_vars = {
+            "GITHUB_ACTION_REF": "v3.8",
             "GITHUB_REPOSITORY": "owner/repo",
             "GITHUB_REPOSITORY_OWNER": "owner",
             "GITHUB_SERVER_URL": "https://github.com",

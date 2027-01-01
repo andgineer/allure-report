@@ -1,5 +1,6 @@
 """Generate Allure report Github Action."""
 
+import os
 import re
 import shutil
 import subprocess
@@ -8,8 +9,6 @@ from pathlib import Path
 
 from github_custom_actions import ActionBase, ActionInputs, ActionOutputs
 from jinja2 import Environment, FileSystemLoader
-
-from __about__ import __version__
 
 
 class AllureGeneratorInputs(ActionInputs):  # type: ignore  # pylint: disable=too-few-public-methods
@@ -66,7 +65,9 @@ class AllureGenerator(ActionBase):  # type: ignore  # pylint: disable=too-many-i
     def __init__(self) -> None:
         super().__init__()
 
-        print(f"Generate Allure Report action v.{__version__}")
+        # GitHub passes the tag the workflow refers to; a local `uses: ./` has none.
+        version = os.environ.get("GITHUB_ACTION_REF") or "unreleased"
+        print(f"Generate Allure Report action {version}")
 
         if self.inputs.allure_results is None:
             raise ValueError("Parameter `allure-results` cannot be empty.")

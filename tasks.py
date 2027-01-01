@@ -1,4 +1,5 @@
 import os
+import re
 import shutil
 import sys
 
@@ -15,18 +16,18 @@ BUILD_TASK_PREFIX = 'build'
 @task
 def version(c: Context):
     """Show the current version."""
-    with open("src/__about__.py", "r") as f:
-        version_line = f.readline()
-        version_num = version_line.split('"')[1]
-        print(version_num)
-        return version_num
+    described = subprocess.check_output(
+        ["git", "describe", "--tags", "--abbrev=7", "--match", "v[0-9]*"], text=True
+    ).strip()
+    print(re.sub(r"-\d+-(g[0-9a-f]+)$", r"+\1", described).lstrip("v"))
 
 
 def ver_task_factory(version_type: str):
     @task
-    def ver(c: Context):
-        """Bump the version."""
-        c.run(f"./scripts/verup_action.sh {version_type}")
+    def ver(c: Context, dry_run=False):
+        """Tag the current commit as the next version; --dry-run only previews it."""
+        suffix = " --dry-run" if dry_run else ""
+        c.run(f"python scripts/release.py {version_type}{suffix}")
 
     return ver
 

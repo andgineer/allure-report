@@ -6,7 +6,7 @@
 - `tasks.py`: Invoke tasks for local run, Docker build, versioning.
 - `action.yml`: GitHub Action metadata and inputs/outputs.
 - `Dockerfile`: container image used by the action.
-- `scripts/`: helper scripts (e.g., version bump).
+- `scripts/`: helper scripts (e.g., release).
 
 ## Build, Test, and Development Commands
 - Setup venv: `. ./activate.sh` then `pre-commit install`.
@@ -27,7 +27,7 @@
 - Keep tests deterministic; prefer unit tests for logic in `allure_generate.py`; add e2e for Docker behavior.
 
 ## Commit & Pull Request Guidelines
-- Commits: short, imperative subject (≤72 chars). Version bumps follow existing style, e.g., `Version v3.x`.
+- Commits: short, imperative subject (≤72 chars). A release has no commit of its own: `inv ver-*` tags the current one.
 - Reference issues (`Fixes #123`) and keep logical changes atomic.
 - PRs: clear description, rationale, and scope; link issues; include screenshots or a report URL when touching report generation/output.
 - Requirements: passing CI, updated docs (`README.md`/`action.yml`) when inputs/outputs or behavior change.

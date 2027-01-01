@@ -9,7 +9,6 @@ import shutil
 from pathlib import Path
 from unittest.mock import patch, call
 from src.allure_generate import AllureGenerator
-from src.__about__ import __version__
 
 
 def test_create_directories(capsys, env, expected_index_file, expected_executor_file):
@@ -50,9 +49,7 @@ def test_create_directories(capsys, env, expected_index_file, expected_executor_
         mock_subprocess.assert_has_calls(expected_calls)
 
         captured = capsys.readouterr().out
-        assert __version__ in captured, (
-            f"Expected a call with `{__version__}` not found in print calls"
-        )
+        assert "Generate Allure Report action v3.8\n" in captured
 
         last_report_url = "https://owner.github.io/repo/builds/tests/1-1/index.html#behaviors"
         assert f"report-url={last_report_url}" in Path(os.environ["GITHUB_OUTPUT"]).read_text()
