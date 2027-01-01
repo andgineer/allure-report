@@ -4,8 +4,7 @@
 
 | Name                        |    Stmts |     Miss |   Cover |   Missing |
 |---------------------------- | -------: | -------: | ------: | --------: |
-| src/\_\_about\_\_.py        |        1 |        0 |    100% |           |
-| src/allure\_generate.py     |       93 |        4 |     96% |74, 100, 146, 149 |
+| src/allure\_generate.py     |       94 |        4 |     96% |75, 101, 147, 150 |
 | src/templates/executor.json |        1 |        0 |    100% |           |
 | **TOTAL**                   |   **95** |    **4** | **96%** |           |
 
