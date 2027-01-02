@@ -96,6 +96,7 @@ publish job. The action prints the tag the calling workflow refers to.
   - `test_allure_report.py` - Unit tests
   - `test_e2e_local.py` - End-to-end tests (local)
   - `test_e2e_docker.py` - End-to-end tests (Docker)
+- **Action Test**: the `test-action` CI job runs the commit as an action and checks the report and outputs; a release needs it to pass
 
 ## Key Components
 

@@ -63,3 +63,31 @@ jobs:
 
     - name: Upload coverage data to coveralls.io
       uses: coverallsapp/github-action@v2
+
+  # Runs this commit as GitHub runs it for users: inputs, outputs and the mounted workspace.
+  test-action:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Generate a report
+      id: report
+      uses: ./
+      with:
+        allure-results: tests/resources/allure-results
+        website: gh-pages-dir
+
+    - name: Check the report
+      env:
+        REPORTS_SITE: ${{ steps.report.outputs.reports-site }}
+        REPORT_URL: ${{ steps.report.outputs.report-url }}
+      run: |
+        run="$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT"
+        test "$REPORTS_SITE" = gh-pages-dir/builds/tests
+        test "$REPORT_URL" = "https://andgineer.github.io/allure-report/builds/tests/$run/index.html#behaviors"
+        grep -qF "$REPORT_URL" "$REPORTS_SITE/index.html"
+        test -f "$REPORTS_SITE/last-history/history.json"
+        jq -e '.statistic.total > 0' "$REPORTS_SITE/$run/widgets/summary.json"
